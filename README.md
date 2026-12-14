@@ -1,0 +1,1 @@
+Capturas generadas por ScreenshotTest en el commit 9da368363e969a0e4ecf71d46257043addd7a098.

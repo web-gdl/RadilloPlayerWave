@@ -1,0 +1,23 @@
+Coste por frame dibujando con CPU (ms, máquina de CI; valen las proporciones)
+escena;carátula 360x360;completa 1024x600;reducida 714x418;ahorro
+spectrum;0.18;0.22;0.13;39 %
+modern_bars;0.09;0.32;0.16;50 %
+radial;0.36;0.42;0.28;33 %
+oscilloscope;0.82;1.52;1.03;32 %
+terrain;0.26;0.48;0.32;32 %
+
+Pantalla completa reducida: versión ligera (gama baja, 8227L) frente a la completa
+escena;completa;ligera;ahorro
+spectrum;0.12;0.12;-0 %
+modern_bars;0.20;0.16;17 %
+radial;1.41;0.29;79 %
+oscilloscope;4.56;1.02;78 %
+terrain;1.51;0.30;80 %
+
+Reconstrucción al cambiar la calidad (gama baja; ms por cambio)
+escena;frame;cambio de calidad
+spectrum;0.12;0.003
+modern_bars;0.16;0.002
+radial;0.30;0.027
+oscilloscope;1.03;0.018
+terrain;0.32;0.006
