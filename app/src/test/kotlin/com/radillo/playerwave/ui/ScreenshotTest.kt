@@ -311,7 +311,34 @@ class ScreenshotTest {
     private fun settings(ctx: Context): View = LayoutInflater.from(ctx).inflate(R.layout.fragment_settings, null, false).apply {
         find("themeSystem")?.isSelected = true
         (find("switchKeepPlaying") as? android.widget.Switch)?.isChecked = true
+        (find("switchArtworkColors") as? android.widget.Switch)?.isChecked = true
+        (find("switchWaveformSeek") as? android.widget.Switch)?.isChecked = true
     }
+
+    /** Desplaza la ScrollView que contiene [childId] para que quede arriba, con un poco de aire. */
+    private fun scrollTo(root: View, childId: String, width: Int, height: Int) {
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, width, height)
+        val target = root.find(childId) ?: return
+        var scroll: android.widget.ScrollView? = null
+        var offset = 0
+        var v: View = target
+        while (v.parent is View) {
+            offset += v.top
+            val p = v.parent as View
+            if (p is android.widget.ScrollView) {
+                scroll = p
+                break
+            }
+            v = p
+        }
+        scroll?.scrollTo(0, (offset - (80 * ctxDensity(root))).toInt().coerceAtLeast(0))
+    }
+
+    private fun ctxDensity(v: View): Float = v.resources.displayMetrics.density
 
     private fun tagEditor(ctx: Context): View {
         val v = LayoutInflater.from(ctx).inflate(R.layout.fragment_tag_editor, null, false)
@@ -348,6 +375,11 @@ class ScreenshotTest {
         capture(shell(ctx, nowPlaying(ctx, visualizer = inArt), "navNowPlaying", mini = false), w, h, "car_now_playing_visualizer_$suffix")
         capture(visualizer(ctx), w, h, "car_visualizer_$suffix", musicBitmap(DefaultScenes.DEFAULT_ID, w, h))
         capture(shell(ctx, settings(ctx), "topSettings", mini = true), w, h, "car_settings_$suffix")
+        // Ajustes desplazados hasta «Apariencia»: dónde están «Color de la portada» y
+        // «Gráfica de sonido en la línea de tiempo».
+        val appearance = shell(ctx, settings(ctx), "topSettings", mini = true)
+        scrollTo(appearance, "switchArtworkColors", w, h)
+        capture(appearance, w, h, "car_settings_appearance_$suffix")
         capture(visualizerSettings(ctx), 640, h, "car_visualizer_settings_$suffix")
         capture(shell(ctx, albumDetail(ctx), "navLibrary", mini = true), w, h, "car_folder_$suffix")
         capture(shell(ctx, tagEditor(ctx), "navLibrary", mini = false), w, h, "car_tag_editor_$suffix")
