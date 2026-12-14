@@ -114,6 +114,8 @@
     <string name="theme_dark">Dark</string>
     <string name="settings_artwork_colors">Cover color</string>
     <string name="settings_artwork_colors_hint">Buttons, top bar and visualizers take the artwork color. Off: fixed color.</string>
+    <string name="settings_waveform_seek">Sound graph on the timeline</string>
+    <string name="settings_waveform_seek_hint">The progress bar shows the shape of the song\'s sound. Off: plain bar and less work for the device.</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version %s</string>
     <string name="settings_privacy">Everything runs on the device: no accounts, no ads, no telemetry.</string>

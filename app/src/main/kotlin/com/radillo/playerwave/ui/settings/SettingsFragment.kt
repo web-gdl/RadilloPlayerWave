@@ -89,12 +89,14 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         val themeViews = mapOf(ThemeMode.SYSTEM to b.themeSystem, ThemeMode.LIGHT to b.themeLight, ThemeMode.DARK to b.themeDark)
         themeViews.forEach { (mode, v) -> v.setOnClickListener { viewModel.setThemeMode(mode) } }
         b.switchArtworkColors.setOnCheckedChangeListener { _, checked -> if (!binding) viewModel.setArtworkColors(checked) }
+        b.switchWaveformSeek.setOnCheckedChangeListener { _, checked -> if (!binding) viewModel.setWaveformSeek(checked) }
         b.switchLandscape.setOnCheckedChangeListener { _, checked -> if (!binding) viewModel.setLockLandscape(checked) }
 
         collectWhenStarted(viewModel.settings) { s ->
             themeViews.forEach { (mode, v) -> v.isSelected = mode == s.themeMode }
             bind {
                 b.switchArtworkColors.isChecked = s.artworkColors
+                b.switchWaveformSeek.isChecked = s.waveformSeek
                 b.switchLandscape.isChecked = s.lockLandscape ?: viewModel.profile.fixedLandscape
             }
         }

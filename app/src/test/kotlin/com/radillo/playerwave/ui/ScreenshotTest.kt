@@ -395,6 +395,12 @@ class ScreenshotTest {
             val label = ctx.getString(sceneLabelRes(id))
             capture(visualizer(ctx, label), w, h, "car_scene_$id", musicBitmap(id, w, h))
         }
+        // Tamaño portada (cuadrado): 360 px en el estéreo y 840 px en el móvil (280 dp a xxhdpi).
+        val cover = Palettes.coverId(SAMPLE_ACCENT)
+        for (id in DefaultScenes.registry().ids) {
+            capture(FrameLayout(ctx), 360, 360, "car_art_$id", musicBitmap(id, 360, 360, cover))
+            capture(FrameLayout(ctx), 840, 840, "phone_art_$id", musicBitmap(id, 840, 840, cover))
+        }
         // Paleta «Portada» con tres carátulas distintas (naranja, azul, verde): car_cover_<escena>_<color>.png
         for (color in intArrayOf(0xFFFF8A3D.toInt(), 0xFF2B7BFF.toInt(), 0xFF3DDC84.toInt())) {
             val paletteId = Palettes.coverId(color)

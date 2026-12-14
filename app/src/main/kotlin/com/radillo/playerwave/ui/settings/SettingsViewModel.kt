@@ -68,6 +68,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.update { it.copy(themeMode = mode) } }
     }
 
+    fun setWaveformSeek(enabled: Boolean) {
+        viewModelScope.launch { repository.update { it.copy(waveformSeek = enabled) } }
+    }
+
     fun setArtworkColors(enabled: Boolean) {
         viewModelScope.launch { repository.update { it.copy(artworkColors = enabled) } }
     }

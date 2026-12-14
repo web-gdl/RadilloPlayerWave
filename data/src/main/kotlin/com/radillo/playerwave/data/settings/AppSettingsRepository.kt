@@ -35,6 +35,7 @@ class PrefsAppSettingsRepository @Inject constructor(
             prefs.edit()
                 .putString(KEY_THEME, next.themeMode.name)
                 .putBoolean(KEY_ARTWORK_COLORS, next.artworkColors)
+                .putBoolean(KEY_WAVEFORM_SEEK, next.waveformSeek)
                 // -1 = según el dispositivo, 0 = libre, 1 = horizontal fija.
                 .putInt(KEY_LOCK_LANDSCAPE, when (next.lockLandscape) { null -> -1; false -> 0; true -> 1 })
                 .apply()
@@ -47,6 +48,7 @@ class PrefsAppSettingsRepository @Inject constructor(
         return AppSettings(
             themeMode = mode,
             artworkColors = getBoolean(KEY_ARTWORK_COLORS, d.artworkColors),
+            waveformSeek = getBoolean(KEY_WAVEFORM_SEEK, d.waveformSeek),
             lockLandscape = when (getInt(KEY_LOCK_LANDSCAPE, -1)) { 0 -> false; 1 -> true; else -> null },
         )
     }
@@ -65,6 +67,7 @@ class PrefsAppSettingsRepository @Inject constructor(
 
         private const val KEY_THEME = "theme_mode"
         private const val KEY_ARTWORK_COLORS = "artwork_colors"
+        private const val KEY_WAVEFORM_SEEK = "waveform_seek"
         private const val KEY_LOCK_LANDSCAPE = "lock_landscape"
     }
 }
