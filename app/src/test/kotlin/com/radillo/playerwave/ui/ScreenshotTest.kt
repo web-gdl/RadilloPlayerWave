@@ -108,12 +108,14 @@ class ScreenshotTest {
     private fun shell(ctx: Context, content: View, selectedNav: String, mini: Boolean): View {
         val root = LayoutInflater.from(ctx).inflate(R.layout.activity_main, null, false)
         (root.find("content") as ViewGroup).addView(content, FrameLayout.LayoutParams(-1, -1))
-        listOf("navLibrary", "navNowPlaying", "topSearch", "topSettings").forEach { root.find(it)?.isSelected = it == selectedNav }
+        listOf("navLibrary", "navNowPlaying", "topSearch", "topSettings", "navSettings").forEach {
+            root.find(it)?.isSelected = it == selectedNav || (it == "navSettings" && selectedNav == "topSettings")
+        }
         // Color dinámico como en la app: acento de una portada de ejemplo (naranja), en el mismo orden que MainActivity.
         val wide = root.find("topSearch") != null
         AccentColors.styleNav(
             context = ctx,
-            sections = (if (wide) listOf("navLibrary", "navNowPlaying") else listOf("navLibrary", "navFavorites", "navNowPlaying"))
+            sections = (if (wide) listOf("navLibrary", "navNowPlaying") else listOf("navLibrary", "navFavorites", "navNowPlaying", "navSettings"))
                 .mapNotNull { root.find(it) as? ViewGroup },
             search = root.find("topSearch") as? ViewGroup,
             favorites = root.find("navFavorites") as ViewGroup,
@@ -453,5 +455,9 @@ class ScreenshotTest {
         capture(shell(ctx, nowPlaying(ctx), "navNowPlaying", mini = false), w, h, "phone_now_playing_dark")
         capture(visualizer(ctx), w, h, "phone_visualizer_dark", sceneBitmap(DefaultScenes.DEFAULT_ID, w, h))
         capture(shell(ctx, tagEditor(ctx), "navLibrary", mini = false), w, h, "phone_tag_editor_dark")
+        // Ajustes desde la barra inferior (0.24.0): antes no había cómo llegar fuera de la Biblioteca.
+        val appearance = shell(ctx, settings(ctx), "navSettings", mini = true)
+        scrollTo(appearance, "switchArtworkColors", w, h)
+        capture(appearance, w, h, "phone_settings_dark")
     }
 }

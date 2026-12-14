@@ -3,6 +3,10 @@
 - **Nuevo ajuste: «Gráfica de sonido en la línea de tiempo».** Está en Ajustes ▸ Apariencia y
   enciende o apaga la forma del sonido en la barra de progreso. Apagado, la barra es simple y la
   app no analiza la canción para dibujarla (menos trabajo para el equipo).
+- **Teléfono: «Ajustes» en la barra de abajo**, junto a Biblioteca, Favoritos y Reproduciendo.
+  Antes solo había un engrane en la cabecera de la Biblioteca. Desde las demás pantallas no se
+  podía llegar a Ajustes, y en algunos teléfonos (visto en Xiaomi) ese engrane quedaba pegado a la
+  barra de estado. La app ahora deja siempre el espacio de las barras de Android.
 - **Visualizadores en la portada, en proporción cuadrada:**
   - **Barras LED:** en la portada siempre va el panel compacto (10 × 9 LED, sin escalas), también
     en la portada grande del teléfono, donde antes los textos de las escalas se encimaban. Las
