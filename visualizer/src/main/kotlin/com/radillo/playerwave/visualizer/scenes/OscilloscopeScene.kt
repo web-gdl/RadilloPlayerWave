@@ -54,6 +54,7 @@ class OscilloscopeScene : CanvasScene(id = ID, displayName = "Onda y osciloscopi
     private var drawFill = true
     private var drawGlow = true
     private var drawLabels = true
+    private var gridX = 10
 
     override fun rebuild() {
         val newCount = if (lowEnd) LOW_END_POINTS else quantize((300f * params.effectiveDensity).roundToInt(), 32).coerceIn(64, 512)
@@ -86,8 +87,12 @@ class OscilloscopeScene : CanvasScene(id = ID, displayName = "Onda y osciloscopi
         gridPath.rewind()
         val top = margin
         val bottom = h - margin
-        for (i in 0..GRID_X) {
-            val x = margin + span * i / GRID_X
+        // Cuadros de la retícula siempre cuadrados: 6 filas y las columnas que quepan (12 en
+        // pantalla completa, 6 en la portada cuadrada). Antes eran 10 × 6 fijos y en la portada
+        // salían altos y angostos (0.24.0).
+        gridX = gridColumns(span, bottom - top)
+        for (i in 0..gridX) {
+            val x = margin + span * i / gridX
             gridPath.moveTo(x, top)
             gridPath.lineTo(x, bottom)
         }
@@ -102,8 +107,8 @@ class OscilloscopeScene : CanvasScene(id = ID, displayName = "Onda y osciloscopi
         axisPath.moveTo(w * 0.5f, top)
         axisPath.lineTo(w * 0.5f, bottom)
         val tick = max(2f, halfHeight * 0.03f)
-        for (i in 0..GRID_X * 5) {
-            val x = margin + span * i / (GRID_X * 5)
+        for (i in 0..gridX * 5) {
+            val x = margin + span * i / (gridX * 5)
             axisPath.moveTo(x, centerY - tick)
             axisPath.lineTo(x, centerY + tick)
         }
@@ -222,7 +227,13 @@ class OscilloscopeScene : CanvasScene(id = ID, displayName = "Onda y osciloscopi
         const val FILL_MIN_QUALITY = 0.6f
         const val GLOW_MIN_QUALITY = 0.4f
         const val LOW_END_POINTS = 128
-        private const val GRID_X = 10
         private const val GRID_Y = 6
+
+        /** Columnas de la retícula para que los cuadros sean cuadrados (par, mínimo 4). */
+        fun gridColumns(spanWidth: Float, spanHeight: Float): Int {
+            if (spanHeight <= 0f) return 10
+            val columns = Math.round(spanWidth / (spanHeight / GRID_Y))
+            return ((columns + 1) / 2 * 2).coerceAtLeast(4)
+        }
     }
 }

@@ -136,6 +136,9 @@ publicación en [docs/PLAY_STORE.md](docs/PLAY_STORE.md).
 [GitHub Releases](https://github.com/web-gdl/RadilloPlayerWave/releases) (última versión). Los
 materiales de preparación de Play (`docs/PLAY_STORE.md`, `docs/play/`) quedan como referencia.
 
+**0.24.0:** ajuste para encender o apagar la gráfica de sonido en la línea de tiempo;
+visualizadores en proporción cuadrada en la portada.
+
 **0.23.0:** interfaz revisada:
 - Un solo color (el de la portada) en toda la app.
 - «Favoritos ▶» como acción junto al engrane.

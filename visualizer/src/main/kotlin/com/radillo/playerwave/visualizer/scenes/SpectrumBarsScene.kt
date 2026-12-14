@@ -66,8 +66,10 @@ class SpectrumBarsScene : CanvasScene(id = ID, displayName = "Barras LED") {
 
     override fun rebuild() {
         if (!hasSize) return
-        // Escalas y título solo en horizontal: en vertical (móvil) se encimaban (0.23.0).
-        val labels = width >= 480 && height >= 260 && width >= height
+        // Escalas y título solo en un lienzo ancho (pantalla completa del estéreo). En la portada
+        // (cuadrada) y en vertical va el panel compacto: en un cuadrado grande, como la portada
+        // del móvil, los textos se encimaban (0.24.0).
+        val labels = isWidePanel(width, height)
         val key = "${width}x$height/$labels"
         if (key == panelKey) return
         panelKey = key
@@ -341,6 +343,9 @@ class SpectrumBarsScene : CanvasScene(id = ID, displayName = "Barras LED") {
         }
 
         fun ledColor(row: Int): Int = LED_COLORS[colorIndex(row)]
+
+        /** ¿Lleva escalas y título? Solo en un lienzo claramente apaisado y con espacio. */
+        fun isWidePanel(w: Int, h: Int): Boolean = w >= 480 && h >= 260 && w >= h * 1.4f
 
         /** LED encendidos para un nivel 0..1. */
         fun segments(level: Float): Int = (level * ROWS + 0.35f).toInt().coerceIn(0, ROWS)
