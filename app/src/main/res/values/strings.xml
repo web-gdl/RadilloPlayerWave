@@ -116,6 +116,8 @@
     <string name="theme_dark">Oscuro</string>
     <string name="settings_artwork_colors">Color de la portada</string>
     <string name="settings_artwork_colors_hint">Botones, barra superior y visualizadores toman el color de la carátula. Apagado: color fijo.</string>
+    <string name="settings_waveform_seek">Gráfica de sonido en la línea de tiempo</string>
+    <string name="settings_waveform_seek_hint">La barra de progreso muestra la forma del sonido de la canción. Apagado: barra simple y menos trabajo para el equipo.</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_version">Versión %s</string>
     <string name="settings_privacy">Todo funciona en el dispositivo: sin cuentas, sin anuncios y sin telemetría.</string>

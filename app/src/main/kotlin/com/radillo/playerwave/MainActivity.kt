@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.ViewCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
@@ -100,7 +102,16 @@ class MainActivity : FragmentActivity(), Navigator {
         binding.navNowPlaying.setOnClickListener { openTab(Tab.NOW_PLAYING) }
         // Barra superior de pantallas anchas: Buscar y Ajustes siempre a mano (en el móvil están en la biblioteca).
         binding.topSearch?.setOnClickListener { push(com.radillo.playerwave.ui.library.SearchFragment()) }
-        binding.topSettings?.setOnClickListener { push(com.radillo.playerwave.ui.settings.SettingsFragment()) }
+        binding.topSettings?.setOnClickListener { openSettings() }
+        binding.navSettings?.setOnClickListener { openSettings() }
+        // Márgenes de las barras de Android (estado, navegación, muesca). Con targetSdk 35+ la app
+        // se dibuja de borde a borde: sin esto, en algunos móviles (visto en Xiaomi) la cabecera
+        // quedaba bajo la barra de estado y no se podía tocar el engrane de Ajustes.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
         binding.miniPlayer.miniOpen.setOnClickListener { openTab(Tab.NOW_PLAYING) }
         binding.miniPlayer.miniPlay.setOnClickListener { playerViewModel.togglePlayPause() }
         binding.miniPlayer.miniNext.setOnClickListener { playerViewModel.next() }
@@ -255,11 +266,17 @@ class MainActivity : FragmentActivity(), Navigator {
      * Color dinámico de la barra de navegación y del progreso del mini reproductor: el mismo acento
      * (de la portada) que el botón de reproducir. Sin portada, el celeste de siempre.
      */
+    /** Abre Ajustes (si no se está ya en Ajustes). */
+    private fun openSettings() {
+        if (supportFragmentManager.findFragmentById(R.id.content) is com.radillo.playerwave.ui.settings.SettingsFragment) return
+        push(com.radillo.playerwave.ui.settings.SettingsFragment())
+    }
+
     private fun applyAccent(accent: Int?) {
         val wide = binding.topSearch != null
         AccentColors.styleNav(
             context = this,
-            sections = if (wide) listOf(binding.navLibrary, binding.navNowPlaying) else listOf(binding.navLibrary, binding.navFavorites, binding.navNowPlaying),
+            sections = if (wide) listOf(binding.navLibrary, binding.navNowPlaying) else listOfNotNull(binding.navLibrary, binding.navFavorites, binding.navNowPlaying, binding.navSettings),
             search = binding.topSearch,
             favorites = binding.navFavorites,
             favoritesIcon = binding.navFavoritesIcon,
@@ -289,6 +306,7 @@ class MainActivity : FragmentActivity(), Navigator {
         binding.navNowPlaying.isSelected = inSection && currentTab == Tab.NOW_PLAYING
         binding.topSearch?.isSelected = inSearch
         binding.topSettings?.isSelected = inSettings
+        binding.navSettings?.isSelected = inSettings
     }
 
     private fun renderMiniPlayer(state: PlaybackState) {

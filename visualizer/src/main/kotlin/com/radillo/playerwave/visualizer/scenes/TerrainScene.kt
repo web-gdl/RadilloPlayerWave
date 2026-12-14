@@ -276,7 +276,9 @@ class TerrainScene : CanvasScene(id = ID, displayName = "Terreno synthwave") {
         val centerX = w * 0.5f
         val zFar = 1f / (1f + rows * DEPTH)
         val zRef = 1f / (1f + DEPTH)
-        val hill = groundHeight * HILL * params.intensity.coerceIn(0.1f, 2f) * (0.7f + 0.6f * punch)
+        // Montañas en proporción al ancho, como en pantalla completa: en la portada cuadrada, medir
+        // solo por la altura las estiraba casi al doble (0.24.0).
+        val hill = min(groundHeight * HILL, w * HILL_WIDTH) * params.intensity.coerceIn(0.1f, 2f) * (0.7f + 0.6f * punch)
         val stride = cols + 1
         for (j in 0 until rows) {
             val distance = (rows - 1 - j) + (1f - phase)
@@ -312,6 +314,8 @@ class TerrainScene : CanvasScene(id = ID, displayName = "Terreno synthwave") {
         private const val DEPTH = 0.24f
         private const val WIDTH = 0.62f
         private const val HILL = 0.55f
+        /** Altura máxima de las montañas respecto al ancho (la de pantalla completa del estéreo). */
+        private const val HILL_WIDTH = 0.155f
         private const val SCROLL_ROWS_PER_SECOND = 2.4f
         const val LOW_END_ROWS = 14
         const val LOW_END_COLS = 24

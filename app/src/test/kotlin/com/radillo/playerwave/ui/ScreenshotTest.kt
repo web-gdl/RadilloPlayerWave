@@ -108,12 +108,14 @@ class ScreenshotTest {
     private fun shell(ctx: Context, content: View, selectedNav: String, mini: Boolean): View {
         val root = LayoutInflater.from(ctx).inflate(R.layout.activity_main, null, false)
         (root.find("content") as ViewGroup).addView(content, FrameLayout.LayoutParams(-1, -1))
-        listOf("navLibrary", "navNowPlaying", "topSearch", "topSettings").forEach { root.find(it)?.isSelected = it == selectedNav }
+        listOf("navLibrary", "navNowPlaying", "topSearch", "topSettings", "navSettings").forEach {
+            root.find(it)?.isSelected = it == selectedNav || (it == "navSettings" && selectedNav == "topSettings")
+        }
         // Color dinámico como en la app: acento de una portada de ejemplo (naranja), en el mismo orden que MainActivity.
         val wide = root.find("topSearch") != null
         AccentColors.styleNav(
             context = ctx,
-            sections = (if (wide) listOf("navLibrary", "navNowPlaying") else listOf("navLibrary", "navFavorites", "navNowPlaying"))
+            sections = (if (wide) listOf("navLibrary", "navNowPlaying") else listOf("navLibrary", "navFavorites", "navNowPlaying", "navSettings"))
                 .mapNotNull { root.find(it) as? ViewGroup },
             search = root.find("topSearch") as? ViewGroup,
             favorites = root.find("navFavorites") as ViewGroup,
@@ -311,7 +313,34 @@ class ScreenshotTest {
     private fun settings(ctx: Context): View = LayoutInflater.from(ctx).inflate(R.layout.fragment_settings, null, false).apply {
         find("themeSystem")?.isSelected = true
         (find("switchKeepPlaying") as? android.widget.Switch)?.isChecked = true
+        (find("switchArtworkColors") as? android.widget.Switch)?.isChecked = true
+        (find("switchWaveformSeek") as? android.widget.Switch)?.isChecked = true
     }
+
+    /** Desplaza la ScrollView que contiene [childId] para que quede arriba, con un poco de aire. */
+    private fun scrollTo(root: View, childId: String, width: Int, height: Int) {
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+        )
+        root.layout(0, 0, width, height)
+        val target = root.find(childId) ?: return
+        var scroll: android.widget.ScrollView? = null
+        var offset = 0
+        var v: View = target
+        while (v.parent is View) {
+            offset += v.top
+            val p = v.parent as View
+            if (p is android.widget.ScrollView) {
+                scroll = p
+                break
+            }
+            v = p
+        }
+        scroll?.scrollTo(0, (offset - (80 * ctxDensity(root))).toInt().coerceAtLeast(0))
+    }
+
+    private fun ctxDensity(v: View): Float = v.resources.displayMetrics.density
 
     private fun tagEditor(ctx: Context): View {
         val v = LayoutInflater.from(ctx).inflate(R.layout.fragment_tag_editor, null, false)
@@ -348,6 +377,11 @@ class ScreenshotTest {
         capture(shell(ctx, nowPlaying(ctx, visualizer = inArt), "navNowPlaying", mini = false), w, h, "car_now_playing_visualizer_$suffix")
         capture(visualizer(ctx), w, h, "car_visualizer_$suffix", musicBitmap(DefaultScenes.DEFAULT_ID, w, h))
         capture(shell(ctx, settings(ctx), "topSettings", mini = true), w, h, "car_settings_$suffix")
+        // Ajustes desplazados hasta «Apariencia»: dónde están «Color de la portada» y
+        // «Gráfica de sonido en la línea de tiempo».
+        val appearance = shell(ctx, settings(ctx), "topSettings", mini = true)
+        scrollTo(appearance, "switchArtworkColors", w, h)
+        capture(appearance, w, h, "car_settings_appearance_$suffix")
         capture(visualizerSettings(ctx), 640, h, "car_visualizer_settings_$suffix")
         capture(shell(ctx, albumDetail(ctx), "navLibrary", mini = true), w, h, "car_folder_$suffix")
         capture(shell(ctx, tagEditor(ctx), "navLibrary", mini = false), w, h, "car_tag_editor_$suffix")
@@ -395,6 +429,12 @@ class ScreenshotTest {
             val label = ctx.getString(sceneLabelRes(id))
             capture(visualizer(ctx, label), w, h, "car_scene_$id", musicBitmap(id, w, h))
         }
+        // Tamaño portada (cuadrado): 360 px en el estéreo y 840 px en el móvil (280 dp a xxhdpi).
+        val cover = Palettes.coverId(SAMPLE_ACCENT)
+        for (id in DefaultScenes.registry().ids) {
+            capture(FrameLayout(ctx), 360, 360, "car_art_$id", musicBitmap(id, 360, 360, cover))
+            capture(FrameLayout(ctx), 840, 840, "phone_art_$id", musicBitmap(id, 840, 840, cover))
+        }
         // Paleta «Portada» con tres carátulas distintas (naranja, azul, verde): car_cover_<escena>_<color>.png
         for (color in intArrayOf(0xFFFF8A3D.toInt(), 0xFF2B7BFF.toInt(), 0xFF3DDC84.toInt())) {
             val paletteId = Palettes.coverId(color)
@@ -415,5 +455,9 @@ class ScreenshotTest {
         capture(shell(ctx, nowPlaying(ctx), "navNowPlaying", mini = false), w, h, "phone_now_playing_dark")
         capture(visualizer(ctx), w, h, "phone_visualizer_dark", sceneBitmap(DefaultScenes.DEFAULT_ID, w, h))
         capture(shell(ctx, tagEditor(ctx), "navLibrary", mini = false), w, h, "phone_tag_editor_dark")
+        // Ajustes desde la barra inferior (0.24.0): antes no había cómo llegar fuera de la Biblioteca.
+        val appearance = shell(ctx, settings(ctx), "navSettings", mini = true)
+        scrollTo(appearance, "switchArtworkColors", w, h)
+        capture(appearance, w, h, "phone_settings_dark")
     }
 }

@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Teléfono en vertical: contenido, mini reproductor y barra inferior. -->
+<!-- Teléfono en vertical: contenido, mini reproductor y barra inferior. Desde la 0.24.0 «Ajustes»
+     está en la barra inferior (antes solo había un engrane en la cabecera de la Biblioteca y no se
+     podía llegar a Ajustes desde las demás pantallas). Los márgenes de las barras de Android los
+     pone MainActivity. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/window_background"
-    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
     <LinearLayout
@@ -126,6 +128,38 @@
                 android:gravity="center"
                 android:maxLines="1"
                 android:text="@string/nav_now_playing"
+                android:textColor="@color/nav_item"
+                android:textSize="@dimen/nav_label" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/navSettings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_nav_item"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="@dimen/nav_icon"
+                android:layout_height="@dimen/nav_icon"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_settings"
+                android:tint="@color/nav_item" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:duplicateParentState="true"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="@string/nav_settings"
                 android:textColor="@color/nav_item"
                 android:textSize="@dimen/nav_label" />
         </LinearLayout>

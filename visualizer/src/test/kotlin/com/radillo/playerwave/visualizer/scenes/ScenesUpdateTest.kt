@@ -206,6 +206,20 @@ class ScenesUpdateTest {
     }
 
     @Test
+    fun `cover-size scenes keep square proportions`() {
+        // Barras LED: escalas solo en pantalla completa (apaisada); en cualquier portada cuadrada,
+        // pequeña o grande, panel compacto.
+        assertThat(SpectrumBarsScene.isWidePanel(1024, 534)).isTrue()
+        assertThat(SpectrumBarsScene.isWidePanel(758, 395)).isTrue()
+        assertThat(SpectrumBarsScene.isWidePanel(360, 360)).isFalse()
+        assertThat(SpectrumBarsScene.isWidePanel(840, 840)).isFalse()
+        assertThat(SpectrumBarsScene.isWidePanel(1080, 1900)).isFalse()
+        // Osciloscopio: cuadros de la retícula cuadrados (6 filas).
+        assertThat(OscilloscopeScene.gridColumns(954f, 464f)).isEqualTo(12)
+        assertThat(OscilloscopeScene.gridColumns(313f, 313f)).isEqualTo(6)
+    }
+
+    @Test
     fun `terrain paints its background once per size and palette, not per quality change`() {
         val scene = TerrainScene()
         scene.onAttach(SceneParams(deviceScale = 0.6f))

@@ -89,9 +89,13 @@ class PlayerViewModel @Inject constructor(
      * Onda de sonido de la canción actual para la barra de progreso (`null` mientras se calcula o
      * si no se puede: entonces la barra se dibuja lisa). Solo se calcula con la pantalla a la vista.
      */
-    val waveform: StateFlow<ByteArray?> = playback.state
-        .map { it.currentTrack }
-        .distinctUntilChanged { a, b -> a?.id == b?.id && a?.durationMs == b?.durationMs }
+    val waveform: StateFlow<ByteArray?> = combine(
+        playback.state
+            .map { it.currentTrack }
+            .distinctUntilChanged { a, b -> a?.id == b?.id && a?.durationMs == b?.durationMs },
+        // Ajustes ▸ «Gráfica de sonido en la línea de tiempo»: apagado, barra lisa y sin analizar.
+        appSettings.settings.map { it.waveformSeek }.distinctUntilChanged(),
+    ) { track, enabled -> track.takeIf { enabled } }
         .transformLatest { track ->
             emit(null)
             if (track != null && track.durationMs > 0) emit(waveforms.load(track.id, track.uri, track.durationMs))
